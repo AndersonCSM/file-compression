@@ -58,9 +58,9 @@ xx
 Este projeto foi desenvolvido para a disciplina de **Estruturas de Dados II (ED2)** e tem como objetivo implementar um sistema de **compressão e descompressão de arquivos utilizando árvores de Huffman**.
 
 Colaboradores:
-1. c
-2. v
-3. A
+1. ANDERSON CARLOS DA SILVA MORAIS
+2. JOÃO PEDRO FERNANDES DE AQUINO
+3. MARÍLIA FONSÊCA ANDRADE
 
 ## Descrição Geral
 
