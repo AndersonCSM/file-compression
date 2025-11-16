@@ -88,17 +88,35 @@ Este projeto implementa o processo completo de compressão, incluindo:
   - dados comprimidos.  
 - **Descompressão:** restaura o arquivo original a partir da estrutura armazenada.  
 
-## Estrutura do Projeto
+## Estrutura do Projeto 
 ```
+├── include/
+│ ├── frequencia.h
+│ ├── arvore_huffman.h
+│ ├── utils.h
 ├── src/
-│ ├── huffman_tree.c
-│ ├── huffman_tree.h
+│ ├── arvore_huffman.c
 │ ├── compressor.c
 │ ├── decompressor.c
 │ └── utils.c
 ├── animacao.tex
 ├── animacao.huff
 └── README.md
+
+
 ```
+
+## Estrutura Completa
+huffman_tree.h/c - Toda a lógica da árvore, com comentários explicando cada função
+
+compressor.c - Orquestração do fluxo de compressão, passo a passo
+
+decompressor.c - Orquestração do fluxo de descompressão
+
+utils.h/c - Manipulação de bits (BitWriter/BitReader) essencial para o projeto
+
+main.c - Exemplo de como orquestrar tudo
+
+
 ## Como usar
 
