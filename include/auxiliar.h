@@ -1,6 +1,8 @@
 #ifndef AUXILIAR_H
 #define AUXILIAR_H
 
+
+//Estrutura para escrever os bits em um buffer
 typedef struct EscritorBits {
     unsigned char* buffer;
     int capacidade;
@@ -9,10 +11,11 @@ typedef struct EscritorBits {
     int bits_no_byte;
 } EscritorBits;
 
+//Estutura para ler os bits
 typedef struct LeitorBits {
     const unsigned char* buffer;
     int tamanho;
-    int byute_atual;
+    int byte_atual;
     unsigned char byte_atual_val;
     int bits_no_byte;
 } LeitorBits;

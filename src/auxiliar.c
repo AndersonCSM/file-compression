@@ -5,24 +5,49 @@
 
 //inicializar estrutura para escrita de bits em buffer.
 EscritorBits* escritorbits_criar(unsigned char* buffer, int capacidade) {
+    EscritorBits* escritor = (EscritorBits*)malloc(sizeof(EscritorBits));
+    if (escritor != NULL){
+        escritor->buffer = buffer;
+        escritor->capacidade = capacidade;
+        escritor->byte_atual = 0;
+        escritor->byte_accum = 0;
+        escritor->bits_no_byte = 0;
+    }
+    return escritor;
     
-    return NULL;
 }
 
 //acumular bits em byte completo.
 void escritorbits_escrever_bit(EscritorBits* escritor, int bit) {
+    if (escritor->byte_atual >= escritor->capacidade) return; //Verifica se o escritor alcançou a capacidade máxima
+
+    escritor->byte_accum |= (bit & 1) << escritor->bits_no_byte; //Operação or que adiciona o bit menos significativo realizando deslocamento
+    escritor->bits_no_byte++; 
     
+    if (escritor->bits_no_byte == 8) {
+        escritor->buffer[escritor->byte_atual++] = escritor->byte_accum;
+        escritor->byte_accum = 0;
+        escritor->bits_no_byte = 0;
+    } //Quando tem 8 bits, completa o byte, escreve o byte e avança para proxima posição
 }
 
 //escrever sequência de bits do código.
 void escritorbits_escrever_codigo(EscritorBits* escritor, const char* codigo) {
-    
+     for (int i = 0; codigo[i] != '\0'; i++) {
+        escritorbits_escrever_bit(escritor, codigo[i] - '0');
+    }
 }
 
 //preenche último byte, retorna bytes escritos.
 int escritorbits_finalizar(EscritorBits* escritor) {
-    
-    return 0;
+    //verifica se tem bits pendentes e escreve caso necessario
+    if (escritor->bits_no_byte > 0) {
+        escritor->buffer[escritor->byte_atual++] = escritor->byte_accum;
+    }
+    int bytes_escritos = escritor->byte_atual;
+    escritor->byte_accum = 0;
+    escritor->bits_no_byte = 0;
+    return bytes_escritos; //Retorna o numero total de bytes escritos
 }
 void escritorbits_destruir(EscritorBits* escritor) {
     free(escritor);
@@ -33,6 +58,7 @@ LeitorBits* leitorbits_criar(const unsigned char* buffer, int tamanho) {
     
     return NULL;
 }
+
 
 //ler próximo bit procurando pelo próximo byte quando necessário.
 int leitorbits_ler_bit(LeitorBits* leitor) {
