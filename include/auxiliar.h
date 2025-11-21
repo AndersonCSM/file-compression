@@ -2,11 +2,19 @@
 #define AUXILIAR_H
 
 typedef struct EscritorBits {
-    // TODO: Campos (buffer, posição de bit etc).
+    unsigned char* buffer;
+    int capacidade;
+    int byte_atual;
+    unsigned char byte_accum;
+    int bits_no_byte;
 } EscritorBits;
 
 typedef struct LeitorBits {
-    // TODO: Campos (buffer, posição de bit etc).
+    const unsigned char* buffer;
+    int tamanho;
+    int byute_atual;
+    unsigned char byte_atual_val;
+    int bits_no_byte;
 } LeitorBits;
 
 EscritorBits* escritorbits_criar(unsigned char* buffer, int capacidade);
