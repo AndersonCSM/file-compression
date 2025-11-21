@@ -7,14 +7,14 @@ int compressor_arquivo(const char *entrada, const char *saida);
 
 int main()
 {
-	const char *entrada = "../data/animacao.tex";
-	const char *saida = "../data/animacao.huff";
+	const char *entrada = "data/animacao.tex";
+	const char *saida = "output/files/animacao.huff";
 
 	printf("Executando Test1: compactar %s -> %s\n", entrada, saida);
 	int ok = compressor_arquivo(entrada, saida);
-	if (ok)
+	if (ok == 1)
 		printf("Teste1: Compressão executada (verifique %s)\n", saida);
 	else
-		printf("Teste1: Compressão falhou (verifique implementações)\n");
+		printf("Teste1: Compressão falhou (Código: %d)\n", ok);
 	return 0;
 }

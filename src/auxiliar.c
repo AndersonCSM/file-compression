@@ -182,7 +182,7 @@ int frequencia_lerArquivo(FrequenciaCaracteres *freq, const char *nomeArquivo)
         return 0;
     }
 
-    FILE *arquivo = fopen(nomeArquivo, "r");
+    FILE *arquivo = fopen(nomeArquivo, "rb");
     if (arquivo == NULL)
     {
         printf("Erro ao abrir o arquivo %s\n", nomeArquivo);
@@ -248,7 +248,7 @@ void writeBuffer(SimpleBitBuffer *b, unsigned char bit)
         b->buffer = 0;
         b->bufferSize = 0;
     }
-    b->buffer = (b->buffer << 1) | bit & 0x1;
+    b->buffer = (b->buffer << 1) | (bit & 0x1);
     b->bufferSize++;
 }
 

@@ -13,8 +13,8 @@
 
 int main()
 {
-    const char *arquivo_entrada = "../data/animacao.tex";
-    const char *arquivo_saida = "../data/animacao_debug.huff";
+    const char *arquivo_entrada = "data/animacao.tex";
+    // const char *arquivo_saida = "data/animacao_debug.huff";
 
     printf("=== INICIO DO TESTE DE DEBUG (Test3) ===\n\n");
 
@@ -99,7 +99,7 @@ int main()
 
     printf("Tamanho Original: %ld bytes\n", tamanho_original);
     printf("Tamanho Estimado dos Dados Compactados: %ld bytes\n", bytes_compactados);
-    printf("Tamanho do Cabecalho (aprox): %ld bytes (4 + %d + 8)\n", sizeof(int) + tam_arvore + sizeof(long), tam_arvore);
+    printf("Tamanho do Cabecalho (aprox): %ld bytes (4 + %d + 8)\n", (long)(sizeof(int) + tam_arvore + sizeof(long)), tam_arvore);
 
     long total_final = sizeof(int) + tam_arvore + sizeof(long) + bytes_compactados;
     printf("Tamanho Final Estimado: %ld bytes\n", total_final);

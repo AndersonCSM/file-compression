@@ -7,14 +7,14 @@ int descompressor_arquivo(const char *entrada, const char *saida);
 
 int main()
 {
-	const char *entrada = "../data/animacao.huff";
-	const char *saida = "../data/animacao_restaurado.tex";
+	const char *entrada = "output/files/animacao.huff";
+	const char *saida = "output/files/animacao_restaurado.tex";
 
 	printf("Executando Test2: descompactar %s -> %s\n", entrada, saida);
 	int ok = descompressor_arquivo(entrada, saida);
-	if (ok)
+	if (ok == 1)
 		printf("Teste2: Descompressão executada (verifique %s)\n", saida);
 	else
-		printf("Teste2: Descompressão falhou (verifique implementações)\n");
+		printf("Teste2: Descompressão falhou (Código: %d)\n", ok);
 	return 0;
 }

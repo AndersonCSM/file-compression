@@ -104,11 +104,8 @@ int compressor_arquivo(const char *entrada, const char *saida)
             // Se buffer cheio, escreve no arquivo
             if (escritor->byte_atual >= escritor->capacidade - 256)
             { // margem de segurança
-                int bytes = escritorbits_finalizar(escritor);
-                fwrite(buffer, 1, bytes, fout);
+                fwrite(buffer, 1, escritor->byte_atual, fout);
                 escritor->byte_atual = 0;
-                escritor->byte_accum = 0;
-                escritor->bits_no_byte = 0;
             }
         }
     }
