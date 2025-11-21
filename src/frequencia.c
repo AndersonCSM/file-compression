@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "frequencia.h"
+#include "../include/frequencia.h"
 
 struct FrequenciaCaracteres {
     int frequencias[ASCII_SIZE];

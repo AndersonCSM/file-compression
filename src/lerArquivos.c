@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "frequencia.h"
+#include "../include/frequencia.h"
 
 int main() {
     FrequenciaCaracteres* freq = frequencia_criar();
