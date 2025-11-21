@@ -26,7 +26,7 @@ NoHuffman* arvorehuffman_construir(const int* frequencias) {
     return NULL;
 }
 
-// Inicializar tabela e chama função recursiva.
+// Inicializar tabela e chamar função recursiva.
 void arvorehuffman_gerar_tabela(NoHuffman* raiz, TabelaHuffman* tabela) {
     
 }

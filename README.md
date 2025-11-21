@@ -93,12 +93,12 @@ Este projeto implementa o processo completo de compressão, incluindo:
 ├── include/
 │ ├── frequencia.h
 │ ├── arvore_huffman.h
-│ ├── utils.h
+│ ├── auxiliar.h
 ├── src/
 │ ├── arvore_huffman.c
 │ ├── compressor.c
 │ ├── decompressor.c
-│ └── utils.c
+│ └── auxiliar.c
 ├── animacao.tex
 ├── animacao.huff
 └── README.md
@@ -107,13 +107,13 @@ Este projeto implementa o processo completo de compressão, incluindo:
 ```
 
 ## Estrutura Completa
-huffman_tree.h/c - Toda a lógica da árvore, com comentários explicando cada função
+arvore_huffman.h/c - Toda a lógica da árvore, com comentários explicando cada função
 
 compressor.c - Orquestração do fluxo de compressão, passo a passo
 
-decompressor.c - Orquestração do fluxo de descompressão
+descompressor.c - Orquestração do fluxo de descompressão
 
-utils.h/c - Manipulação de bits (BitWriter/BitReader) essencial para o projeto
+auxiliar.h/c - Manipulação de bits (BitWriter/BitReader) essencial para o projeto
 
 main.c - Exemplo de como orquestrar tudo
 
