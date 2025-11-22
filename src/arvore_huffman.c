@@ -156,27 +156,42 @@ Node *MinHeap_extrairMin(MinHeap *minHeap)
     if (minHeap->tamanho <= 0)
         return NULL;
 
-    Node *temp = minHeap->array[0];                           // salva a raiz
-    minHeap->array[0] = minHeap->array[minHeap->tamanho - 1]; // atualiza o novo menor
-    minHeap->tamanho--;                                       // atualiza tamanho
-    MinHeap_heapify(minHeap, 0);                              // valida se não quebrou a lógica da heap
+    Node *temp = minHeap->array[0];                           // salva a raiz em temp, pois a posição 0 será sobrescrita
+    minHeap->array[0] = minHeap->array[minHeap->tamanho - 1]; // atualiza a posição 0(raiz) com o ultimo elemento da fila
+    minHeap->tamanho--;                                       // atualiza tamanho da fila, pois um foi removido
+    MinHeap_heapify(minHeap, 0);                              // chamada para rebalancear a heap e validar a lógica
 
     return temp; // retorno o nó de menor frequencia
 }
 
 void MinHeap_inserir(MinHeap *minHeap, Node *no)
 {
-    if (minHeap->tamanho == minHeap->capacidade)
-        return; // Heap cheio
+    // inserir elemento na heap
 
-    int i = minHeap->tamanho++;
-    minHeap->array[i] = no;
+    if (minHeap->tamanho == minHeap->capacidade)
+        return; // Heap cheio não é possível inserir mais elementos
+
+    int i = minHeap->tamanho++; // utiliza a varivel i e incrementar o tamanho
+    minHeap->array[i] = no;     // a posição i do array é o endereço do nó que foi passado
 
     // Fixa a propriedade do min heap (sobe o elemento se for menor que o pai)
-    while (i && minHeap->array[i]->freq < minHeap->array[(i - 1) / 2]->freq)
+    /*
+    Quando um novo nó é inserido no Heap, nós o colocamos na última posição livre do array (lá no fundo).
+    Se esse novo nó tiver uma frequência muito baixa (ex: 1), ele não pode ficar no fundo.
+    Ele precisa "subir" na hierarquia até encontrar seu lugar
+    */
+    /*
+    While
+    - i não é raiz == (0)
+    - &&
+    - freq filho < freq pai (O MENOR FICA EM CIMA, se filho for menor ele deve vim "antes")
+    [(i - 1) / 2] usado para buscar o indice do pai
+    [(0 - 1) / 2] = 1 (tipo inteiro, descarta a fração)
+     */
+    while (i && (minHeap->array[i]->freq < minHeap->array[(i - 1) / 2]->freq))
     {
-        MinHeap_swap(&minHeap->array[i], &minHeap->array[(i - 1) / 2]);
-        i = (i - 1) / 2;
+        MinHeap_swap(&minHeap->array[i], &minHeap->array[(i - 1) / 2]); // troca de posição
+        i = (i - 1) / 2;                                                // atualiza o indice
     }
 }
 
@@ -191,7 +206,7 @@ void MinHeap_destruir(MinHeap *minHeap)
 // construir árvore usando algoritmo de Huffman.
 Node *arvorehuffman_construir(const int *frequencias)
 {
-    // 1. Cria uma MinHeap (capacidade 256 pois é o máx de bytes distintos)
+    // 1. Cria uma MinHeap (capacidade 256 pois é o máx de bytes distintos [0-255])
     MinHeap *heap = MinHeap_criar(256);
 
     // 2. Cria nós folha para cada byte com frequência > 0 e põe na Heap
@@ -211,7 +226,7 @@ Node *arvorehuffman_construir(const int *frequencias)
         Node *esq = MinHeap_extrairMin(heap);
         Node *dir = MinHeap_extrairMin(heap);
 
-        // Cria o pai unindo eles (usando sua função!)
+        // Cria o pai unindo eles
         Node *pai = Node_criar_interno(esq, dir);
 
         // Devolve o pai para a heap
@@ -221,7 +236,7 @@ Node *arvorehuffman_construir(const int *frequencias)
     // 4. O último nó restante é a raiz da árvore
     Node *raiz = MinHeap_extrairMin(heap);
 
-    // Libera a estrutura da heap (mas não os nós da árvore!)
+    // Libera a estrutura da heap (mas não os nós da árvore)
     MinHeap_destruir(heap);
 
     return raiz;
@@ -229,6 +244,24 @@ Node *arvorehuffman_construir(const int *frequencias)
 
 void arvorehuffman_gerar_tabela_rec(Node *no, char *codigo, int prof, TabelaHuffman *tabela)
 {
+    /*
+    Responsável por traduzir a Árvore de Huffman em uma Tabela de Códigos.
+
+    O objetivo é percorrer a árvore da raiz até cada folha e anotar o caminho percorrido.
+    - Se virar à esquerda: anota 0.
+    - Se virar à direita: anota 1.
+
+    Quando chegamr numa folha (um caractere real), a sequência de 0s e 1s anotada vira o código binário
+    daquele caractere.
+
+    Parâmetros:
+    - no: O nó atual que está sendo visitado
+    - codigo: Um buffer (string temporária) que vai acumulando os '0's e '1's
+    - prof: A profundidade atual (quantos passos já foram dados).
+      Serve como índice para escrever no buffer codigo.
+    - tabela: A estrutura onde será salvo o resultado final.
+    */
+
     // Caso base: nó é folha
     if (Node_folha(no))
     {
@@ -236,6 +269,12 @@ void arvorehuffman_gerar_tabela_rec(Node *no, char *codigo, int prof, TabelaHuff
 
         // Aloca memória para a string do código e copia
         // +1 para o caractere nulo
+        /*
+        Alocação: Cria um espaço na memória exato para guardar esse código.
+        Cópia: Copia o conteúdo do buffer temporário (codigo) para a tabela definitiva,
+        na posição correspondente ao símbolo (ex: tabela->codigo['A']).
+        Tamanho: Guarda quantos bits esse código tem (prof).
+        */
         tabela->codigo[no->simbolo] = (unsigned char *)malloc((prof + 1) * sizeof(char));
         strcpy((char *)tabela->codigo[no->simbolo], codigo);
 
@@ -260,6 +299,13 @@ void arvorehuffman_gerar_tabela_rec(Node *no, char *codigo, int prof, TabelaHuff
 
 void arvorehuffman_gerar_tabela(Node *raiz, TabelaHuffman *tabela)
 {
+    /*
+    Prepara o terreno para a chamada da função recursiva
+
+    Começa do todo da árvore (raiz)
+
+    */
+
     if (raiz == NULL || tabela == NULL)
         return;
 
@@ -271,9 +317,9 @@ void arvorehuffman_gerar_tabela(Node *raiz, TabelaHuffman *tabela)
     }
 
     // Buffer temporário para armazenar o caminho (profundidade máxima 256)
-    char buffer_codigo[512];
+    char buffer_codigo[512]; // o 512 é uma margem de segurança para evitar que falte espaço
 
-    arvorehuffman_gerar_tabela_rec(raiz, buffer_codigo, 0, tabela);
+    arvorehuffman_gerar_tabela_rec(raiz, buffer_codigo, 0, tabela); //     Quando achar uma folha, guarde o resultado na tabela
 }
 
 // SERIALIZAÇÃO (SALVAR ÁRVORE)
@@ -281,20 +327,28 @@ void arvorehuffman_gerar_tabela(Node *raiz, TabelaHuffman *tabela)
 // Função auxiliar que mantém o índice atualizado via ponteiro
 int serializar_rec(Node *no, unsigned char *buffer, int tam_buffer, int *index)
 {
+    /*
+    percorre a árvore e escreve bytes no buffer seguindo uma regra simples para distinguir folhas de nós
+    internos.
+
+
+     */
+
     if (*index >= tam_buffer)
         return -1; // Estouro de buffer
 
-    if (Node_folha(no))
+    if (Node_folha(no)) // se for folha
     {
         // Marcador de Folha: '1'
         buffer[(*index)++] = 1;
 
         if (*index >= tam_buffer)
             return -1;
-        // O Símbolo da folha
+
+        // Escreve o caractere real em simbolo
         buffer[(*index)++] = no->simbolo;
     }
-    else
+    else // se for um nó interno
     {
         // Marcador de Nó Interno: '0'
         buffer[(*index)++] = 0;
@@ -308,8 +362,17 @@ int serializar_rec(Node *no, unsigned char *buffer, int tam_buffer, int *index)
 
 int arvorehuffman_serializar(Node *raiz, unsigned char *buffer, int tam_buffer)
 {
+    /*
+    Prepara a chamada recursiva de serializar_rec
+
+    index: É uma variável local que serve como um cursor. Ela diz "onde devo escrever o próximo byte?".
+    Passamos o endereço dela (&index) para que a função recursiva possa atualizar esse cursor à medida
+    que escreve
+
+    */
     if (raiz == NULL)
         return 0;
+
     int index = 0;
     return serializar_rec(raiz, buffer, tam_buffer, &index);
 }
@@ -319,19 +382,24 @@ int arvorehuffman_serializar(Node *raiz, unsigned char *buffer, int tam_buffer)
 // Função auxiliar para manter o índice de leitura
 Node *desserializar_rec(const unsigned char *buffer, int tam_buffer, int *index)
 {
-    if (*index >= tam_buffer)
+    /*
+    Lê o buffer byte a byte e decide se cria uma folha ou um nó interno, reconstruindo a estrutura hierárquica.
+    */
+
+    if (*index >= tam_buffer) // validação
         return NULL;
 
-    unsigned char marcador = buffer[(*index)++];
+    unsigned char marcador = buffer[(*index)++]; // Lê o byte atual e avança o cursor
 
-    if (marcador == 1)
+    if (marcador == 1) // se for uma folha tem um símbolo
     {
         // É folha: lê o próximo byte como símbolo
-        unsigned char simbolo = buffer[(*index)++];
-        // Frequência é irrelevante na descompressão (pode ser 0)
-        return Node_criar_folha(simbolo, 0);
+        unsigned char simbolo = buffer[(*index)++]; // Lê o próximo byte (o caractere real)
+        // A frequência é passada como 0 porque, na descompressão, a frequência original não importa mais
+        // só precisamos saber o caminho (bits) e o símbolo final.
+        return Node_criar_folha(simbolo, 0); // Cria o nó folha
     }
-    else
+    else // se for um nó interno
     {
         // É nó interno: cria filhos recursivamente
         Node *esq = desserializar_rec(buffer, tam_buffer, index);
@@ -342,8 +410,12 @@ Node *desserializar_rec(const unsigned char *buffer, int tam_buffer, int *index)
 
 Node *arvorehuffman_desserializar(const unsigned char *buffer, int tam_buffer)
 {
+    /*
+    Prepara para desserializar
+    */
     if (buffer == NULL || tam_buffer <= 0)
         return NULL;
-    int index = 0;
-    return desserializar_rec(buffer, tam_buffer, &index);
+
+    int index = 0;                                        // cursor de leitura do começo (0)
+    return desserializar_rec(buffer, tam_buffer, &index); // &index para saber qual o próximo byte do buffer
 }
