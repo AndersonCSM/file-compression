@@ -4,9 +4,20 @@
 #include "../include/arvore_huffman.h"
 #include "../include/auxiliar.h"
 
-// compacta o arquivo de entrada e gera o arquivo .huff.
 int compressor_arquivo(const char *entrada, const char *saida)
 {
+
+
+    /*
+    Esta função compacta o arquivo de entrada usando o algoritmo de Huffman e gera um arquivo de saída (.huff). 
+    Primeiro calcula as frequências dos bytes do arquivo de entrada, constrói a árvore de Huffman a partir dessas frequências 
+    e gera a tabela de códigos binários para cada byte. Em seguida serializa a árvore de Huffman 
+    e grava-a no início do arquivo de saída junto com o tamanho do arquivo original; depois relê o arquivo de entrada, 
+    codifica cada byte usando a tabela de Huffman e escreve os bits compactados no arquivo de saída, 
+    garantindo que o último byte seja corretamente finalizado e escrito. Por fim libera toda a memória alocada e fecha os arquivos. 
+    Parâmetros: entrada — caminho do arquivo a ser compactado; saida — caminho do arquivo de saída compactado. 
+    Retorno: 1 em caso de sucesso, valor negativo em caso de erro.
+    */
     // Calcular frequências
     FrequenciaCaracteres *freq = frequencia_criar();
     if (!freq)
