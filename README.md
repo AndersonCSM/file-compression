@@ -16,7 +16,6 @@ O sistema implementa o algoritmo de Huffman completo, incluindo:
 
 - `include/` — Headers do projeto (`arvore_huffman.h`, `auxiliar.h`, `frequencia.h`).
 - `src/` — Código fonte da implementação.
-  - `main.c`: Ponto de entrada (CLI).
   - `compressor.c`: Lógica de compressão.
   - `descompressor.c`: Lógica de descompressão.
   - `arvore_huffman.c`: Estruturas de dados (Árvore e Heap).
