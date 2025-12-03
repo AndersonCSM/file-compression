@@ -28,90 +28,36 @@ else
 endif
 
 # ------------------------------------------------------------
-# Diretórios e Alvos
+
+# Diretórios e Alvos (ajustado para não usar subpastas nem arquivos de teste)
 # ------------------------------------------------------------
-OUTPUT_DIR = output
-OBJ_DIR = $(OUTPUT_DIR)/obj
-BIN_DIR = $(OUTPUT_DIR)/bin
-FILES_DIR = $(OUTPUT_DIR)/files
-
-# Alvo final (Executável principal)
+BIN_DIR = bin
 TARGET = $(BIN_DIR)/huffman$(EXT)
-
-# Fontes da Biblioteca (Core)
-LIB_SRCS = src/compressor.c src/descompressor.c src/arvore_huffman.c src/auxiliar.c
-LIB_OBJS = $(patsubst src/%.c, $(OBJ_DIR)/%.o, $(LIB_SRCS))
-
-# Testes (Binários)
-TEST1 = $(BIN_DIR)/test1$(EXT)
-TEST2 = $(BIN_DIR)/test2$(EXT)
-TEST3 = $(BIN_DIR)/test3$(EXT)
-TEST5 = $(BIN_DIR)/test5$(EXT)
+LIB_SRCS = compressor.c descompressor.c arvore_huffman.c auxiliar.c 
+LIB_OBJS = $(patsubst %.c, $(BIN_DIR)/%.o, $(LIB_SRCS))
 
 # ------------------------------------------------------------
 # Regras de Compilação
 # ------------------------------------------------------------
 
-all: $(TARGET) $(TEST1) $(TEST2) $(TEST3) $(TEST5)
+all: $(TARGET)
 
-# Compilação do Executável Principal (antigo main.c, agora test4.c)
-$(TARGET): tests/test4.c $(LIB_OBJS)
+$(BIN_DIR):
 	@$(call MKDIR,$(BIN_DIR))
-	@$(call MKDIR,$(FILES_DIR))
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $(TARGET)
 
-# Compilação dos Testes
-$(TEST1): tests/test1.c $(LIB_OBJS)
-	@$(call MKDIR,$(BIN_DIR))
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $@
-
-$(TEST2): tests/test2.c $(LIB_OBJS)
-	@$(call MKDIR,$(BIN_DIR))
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $@
-
-$(TEST3): tests/test3.c $(LIB_OBJS)
-	@$(call MKDIR,$(BIN_DIR))
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $@
-
-$(TEST5): tests/test5.c $(LIB_OBJS)
-	@$(call MKDIR,$(BIN_DIR))
-	$(CC) $(CFLAGS) $< $(LIB_OBJS) -o $@
-
-# Regra genérica para objetos da biblioteca
-$(OBJ_DIR)/%.o: src/%.c
-	@$(call MKDIR,$(OBJ_DIR))
-	@$(call MKDIR,$(FILES_DIR))
-	$(CC) $(CFLAGS) -c $< -o $@
+$(TARGET): main.c $(LIB_SRCS) | $(BIN_DIR)
+	$(CC) $(CFLAGS) main.c $(LIB_SRCS) -o $(TARGET)
 
 # Limpeza dos arquivos gerados
 clean:
-	@$(call RM,$(OUTPUT_DIR))
-	@$(call RM,bin)
+	@$(call RM,$(BIN_DIR))
 
 # ------------------------------------------------------------
 # Regras de Execução
 # ------------------------------------------------------------
 
-# Exemplo de uso: make run ARGS="c data/animacao.tex data/animacao.huff"
+# Exemplo de uso: make run ARGS="c animacao.tex animacao.huff"
 run: $(TARGET)
 	@$(call RUN_CMD,$(TARGET)) $(ARGS)
 
-run-test1: $(TEST1)
-	@$(call MKDIR,$(FILES_DIR))
-	@echo [Executando Teste 1]
-	@$(call RUN_CMD,$(TEST1))
-
-run-test2: $(TEST2)
-	@$(call MKDIR,$(FILES_DIR))
-	@echo [Executando Teste 2]
-	@$(call RUN_CMD,$(TEST2))
-
-run-test3: $(TEST3)
-	@echo [Executando Teste 3]
-	@$(call RUN_CMD,$(TEST3))
-
-run-test5: $(TEST5)
-	@echo [Executando Teste 5]
-	@$(call RUN_CMD,$(TEST5))
-
-.PHONY: all clean run run-test1 run-test2 run-test3 run-test5
+.PHONY: all clean run
