@@ -147,9 +147,27 @@ int compressor_arquivo(const char *entrada, const char *saida)
 int main() {
     // Compressão fixa: animacao.tex -> animacao.huff
     int ok = compressor_arquivo("animacao.tex", "animacao.huff");
-    if (ok == 1)
+    if (ok == 1) {
         printf("Compressão finalizada com sucesso.\n");
-    else
+        // Calcula taxa de compressão
+        FILE *fin = fopen("animacao.tex", "rb");
+        FILE *fout = fopen("animacao.huff", "rb");
+        if (fin && fout) {
+            fseek(fin, 0, SEEK_END);
+            long tamanho_original = ftell(fin);
+            fclose(fin);
+            fseek(fout, 0, SEEK_END);
+            long tamanho_compactado = ftell(fout);
+            fclose(fout);
+            if (tamanho_original > 0) {
+                double taxa = 100.0 * (1.0 - (double)tamanho_compactado / tamanho_original);
+                printf("Taxa de compressão: %.2f%%\n", taxa);
+                printf("Tamanho original: %ld bytes\n", tamanho_original);
+                printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
+            }
+        }
+    } else {
         printf("Erro durante a compressão. Código: %d\n", ok);
+    }
     return (ok == 1) ? 0 : 1;
 }

@@ -159,9 +159,27 @@ int descompressor_arquivo(const char *entrada, const char *saida)
 int main() {
     // Descompressão fixa: animacao.huff -> animacao.tex
     int ok = descompressor_arquivo("animacao.huff", "animacao.tex");
-    if (ok == 1)
+    if (ok == 1) {
         printf("Descompressão finalizada com sucesso.\n");
-    else
+        // Calcula taxa de recuperação
+        FILE *forig = fopen("animacao.tex", "rb");
+        FILE *fcomp = fopen("animacao.huff", "rb");
+        if (forig && fcomp) {
+            fseek(forig, 0, SEEK_END);
+            long tamanho_recuperado = ftell(forig);
+            fclose(forig);
+            fseek(fcomp, 0, SEEK_END);
+            long tamanho_compactado = ftell(fcomp);
+            fclose(fcomp);
+            if (tamanho_compactado > 0) {
+                double taxa = 100.0 * ((double)tamanho_recuperado / tamanho_compactado - 1.0);
+                printf("Taxa de expansão: %.2f%%\n", taxa);
+                printf("Tamanho recuperado: %ld bytes\n", tamanho_recuperado);
+                printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
+            }
+        }
+    } else {
         printf("Erro durante a descompressão. Código: %d\n", ok);
+    }
     return (ok == 1) ? 0 : 1;
 }
