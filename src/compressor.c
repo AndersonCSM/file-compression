@@ -7,18 +7,26 @@
 int compressor_arquivo(const char *entrada, const char *saida)
 {
 
-
     /*
-    Esta função compacta o arquivo de entrada usando o algoritmo de Huffman e gera um arquivo de saída (.huff). 
-    Primeiro calcula as frequências dos bytes do arquivo de entrada, constrói a árvore de Huffman a partir dessas frequências 
-    e gera a tabela de códigos binários para cada byte. Em seguida serializa a árvore de Huffman 
-    e grava-a no início do arquivo de saída junto com o tamanho do arquivo original; depois relê o arquivo de entrada, 
-    codifica cada byte usando a tabela de Huffman e escreve os bits compactados no arquivo de saída, 
-    garantindo que o último byte seja corretamente finalizado e escrito. Por fim libera toda a memória alocada e fecha os arquivos. 
-    Parâmetros: entrada — caminho do arquivo a ser compactado; saida — caminho do arquivo de saída compactado. 
+    Esta função compacta o arquivo de entrada usando o algoritmo de Huffman e gera um
+    arquivo de saída (.huff).
+    1. calcula as frequências dos bytes do arquivo de entrada
+    2. constrói a árvore de Huffman a partir dessas frequências
+    3. gera a tabela de códigos binários para cada byte.
+    4. Serializa a árvore de Huffman e grava-a no início do arquivo de saída
+    junto com o tamanho do arquivo original;
+    5. relê o arquivo de entrada, codifica cada byte usando a tabela de Huffman
+    e escreve os bits compactados no arquivo de saída, garantindo que o último byte
+    seja corretamente finalizado e escrito.
+    6. Por fim libera toda a memória alocada e fecha os arquivos.
+
+    Parâmetros:
+    entrada — caminho do arquivo a ser compactado;
+    saida — caminho do arquivo de saída compactado.
+
     Retorno: 1 em caso de sucesso, valor negativo em caso de erro.
     */
-    // Calcular frequências
+    // 1. Calcular frequências
     FrequenciaCaracteres *freq = frequencia_criar();
     if (!freq)
         return -1;
@@ -51,7 +59,7 @@ int compressor_arquivo(const char *entrada, const char *saida)
 
     const int *frequencias = frequencia_obter(freq);
 
-    // Construir árvore de Huffman
+    // 2. Construir árvore de Huffman
     Node *raiz = arvorehuffman_construir(frequencias);
     if (!raiz)
     {
@@ -59,11 +67,11 @@ int compressor_arquivo(const char *entrada, const char *saida)
         return -3;
     }
 
-    // Gera a tabela de códigos
+    // 3. Gera a tabela de códigos
     TabelaHuffman tabela = {0};
     arvorehuffman_gerar_tabela(raiz, &tabela);
 
-    // Serializa a árvore
+    // 4. Serializa a árvore
     unsigned char arv_serializada[4096]; // tamanho arbitrário, ajustar se necessário
     int tam_arv = arvorehuffman_serializar(raiz, arv_serializada, sizeof(arv_serializada));
     if (tam_arv <= 0)
@@ -73,7 +81,7 @@ int compressor_arquivo(const char *entrada, const char *saida)
         return -4;
     }
 
-    // Abrir os arquivos
+    // 5. Abrir os arquivos
     FILE *fin = fopen(entrada, "rb");
     FILE *fout = fopen(saida, "wb");
     if (!fin || !fout)
@@ -120,6 +128,7 @@ int compressor_arquivo(const char *entrada, const char *saida)
             }
         }
     }
+
     // escrever bytes restantes
     int bytes_finais = escritorbits_finalizar(escritor);
     if (bytes_finais > 0)
@@ -127,7 +136,7 @@ int compressor_arquivo(const char *entrada, const char *saida)
         fwrite(buffer, 1, bytes_finais, fout);
     }
 
-    // Limpeza
+    // 6. Limpeza
     for (int i = 0; i < 256; i++)
     {
         if (tabela.codigo[i])
@@ -135,9 +144,12 @@ int compressor_arquivo(const char *entrada, const char *saida)
             free(tabela.codigo[i]);
         }
     }
+
     escritorbits_destruir(escritor);
+
     fclose(fin);
     fclose(fout);
+
     arvorehuffman_destruir(raiz);
     frequencia_destruir(freq);
 

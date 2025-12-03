@@ -4,17 +4,22 @@
 #include "../include/arvore_huffman.h"
 #include "../include/auxiliar.h"
 
-
-
 int descompressor_arquivo(const char *entrada, const char *saida)
 {
 
     /*
-    Essa função descompacta um arquivo usando a árvore de Huffman. Ela lê o cabeçalho com a árvore serializada e o tamanho original,
-    reconstrói a árvore, depois percorre bit a bit os dados compactados navegando pela árvore até encontrar folhas (símbolos)
-    e escreve o arquivo descompactado.
-    Parâmetros: entrada (arquivo .huff), saida (arquivo descompactado).
+    Essa função descompacta um arquivo usando a árvore de Huffman.
+    1. lê o cabeçalho com a árvore serializada e o tamanho original,
+    2. reconstrói a árvore
+    3. percorre bit a bit os dados compactados navegando pela árvore até encontrar
+    folhas (símbolos) e escreve o arquivo descompactado.
+
+    Parâmetros:
+    entrada (arquivo .huff),
+    saida (arquivo descompactado).
+
     Retorna 1 se bem-sucedido ou 0 em caso de erro.
+
     */
 
     // Abrir arquivos

@@ -4,17 +4,22 @@
 #include <stdio.h>
 #include <string.h>
 
-// inicializar estrutura para escrita de bits em buffer.
+// Cria e inicializa uma estrutura para escrita de bits em buffer.
 EscritorBits *escritorbits_criar(unsigned char *buffer, int capacidade)
 {
+    /*
+    Permite escrever bits individuais em um buffer de bytes.
+    Acumula até 8 bits para formar um byte completo antes de gravar.
+    */
+
     EscritorBits *escritor = (EscritorBits *)malloc(sizeof(EscritorBits));
     if (escritor != NULL)
     {
-        escritor->buffer = buffer;
-        escritor->capacidade = capacidade;
-        escritor->byte_atual = 0;
-        escritor->byte_accum = 0;
-        escritor->bits_no_byte = 0;
+        escritor->buffer = buffer;         // Buffer destino
+        escritor->capacidade = capacidade; // limite do buffer
+        escritor->byte_atual = 0;          // começa no indice 0
+        escritor->byte_accum = 0;          // acumulador inicia vazio 0000_0000
+        escritor->bits_no_byte = 0;        // ainda não acumulou nenhum bit = 0
     }
     return escritor;
 }
@@ -22,30 +27,59 @@ EscritorBits *escritorbits_criar(unsigned char *buffer, int capacidade)
 // acumular bits em byte completo.
 void escritorbits_escrever_bit(EscritorBits *escritor, int bit)
 {
+    /**
+    Escreve um único bit (0 ou 1) no buffer
+    Acumula bits até formar um byte completo (8 bits), então grava no buffer
+
+    Exemplo: escrever "101" resulta em:
+    - 1º bit: byte_accum = 00000001, bits_no_byte = 1
+    - 2º bit: byte_accum = 00000001, bits_no_byte = 2 (bit 0)
+    - 3º bit: byte_accum = 00000101, bits_no_byte = 3
+     */
+
+    // Verifica overflow: se já encheu o buffer, não escreve mais
     if (escritor->byte_atual >= escritor->capacidade)
         return; // Verifica se o escritor alcançou a capacidade máxima
 
+    // Operação bit a bit: adiciona o novo bit na posição correta
+    // operação de bits: (bit & 1) garante que seja 0 ou 1 - operação test
+    // shift a esquerda: << bits_no_byte desloca para a posição correta
+    // operação de bits: |= faz OR com o acumulador (adiciona o bit sem perder os anteriores) - operacao enable/set
     escritor->byte_accum |= (bit & 1) << escritor->bits_no_byte; // Operação or que adiciona o bit menos significativo realizando deslocamento
     escritor->bits_no_byte++;
 
+    // Quando completa 8 bits(1x byte), grava o byte no buffer
     if (escritor->bits_no_byte == 8)
     {
+        // grava o byte no buffer na posição byte_atual, pós-incrementa(++) a posição
         escritor->buffer[escritor->byte_atual++] = escritor->byte_accum;
-        escritor->byte_accum = 0;
-        escritor->bits_no_byte = 0;
+        escritor->byte_accum = 0;   // reseta o acumulador pro pŕoximo byte
+        escritor->bits_no_byte = 0; // reseta o contador pro próximo byte
     } // Quando tem 8 bits, completa o byte, escreve o byte e avança para proxima posição
 }
 
-// escrever sequência de bits do código.
+// escreve sequência de bits do código.
+/*
+Escreve uma sequência de bits (string de '0' e '1')
+Exemplo: "1011" escreve 4 bits individualmente
+*/
 void escritorbits_escrever_codigo(EscritorBits *escritor, const char *codigo)
 {
     for (int i = 0; codigo[i] != '\0'; i++)
     {
+        // Converte '0' -> 0 e '1' -> 1 subtraindo ASCII de '0'
         escritorbits_escrever_bit(escritor, codigo[i] - '0');
     }
 }
 
 // preenche último byte, retorna bytes escritos.
+/*
+Finaliza a escrita, gravando bits pendentes (último byte incompleto)
+Se houver bits no acumulador (1-7 bits), preenche com zeros à esquerda
+
+Exemplo: se bits_no_byte = 3 e byte_accum = 00000101
+- grava 00000101 (os 5 bits restantes ficam como 0)
+*/
 int escritorbits_finalizar(EscritorBits *escritor)
 {
     // verifica se tem bits pendentes e escreve caso necessario
@@ -58,6 +92,8 @@ int escritorbits_finalizar(EscritorBits *escritor)
     escritor->bits_no_byte = 0;
     return bytes_escritos; // Retorna o numero total de bytes escritos
 }
+
+// libera da memória o escritor
 void escritorbits_destruir(EscritorBits *escritor)
 {
     free(escritor);
@@ -71,11 +107,11 @@ LeitorBits *leitorbits_criar(const unsigned char *buffer, int tamanho)
     LeitorBits *leitor = (LeitorBits *)malloc(sizeof(LeitorBits));
     if (leitor != NULL)
     {
-        leitor->buffer = buffer;
-        leitor->tamanho = tamanho;
-        leitor->byte_atual = 0;
-        leitor->byte_atual_val = 0;
-        leitor->bits_no_byte = 0;
+        leitor->buffer = buffer;    // buffer de entrada
+        leitor->tamanho = tamanho;  // tamanho do buffer
+        leitor->byte_atual = 0;     // inicio no byte 0
+        leitor->byte_atual_val = 0; // nenhum byte carregado
+        leitor->bits_no_byte = 0;   // nenhum bit disponível
     }
 
     return leitor;
@@ -84,17 +120,59 @@ LeitorBits *leitorbits_criar(const unsigned char *buffer, int tamanho)
 // ler próximo bit procurando pelo próximo byte quando necessário.
 int leitorbits_ler_bit(LeitorBits *leitor)
 {
-    if (leitorbits_eof(leitor))
-        return -1;
+    /*
+    Lê o próximo bit do buffer usando LSB-first (da DIREITA para ESQUERDA)
+    Quando acaba os bits do byte atual, carrega o próximo byte.
 
+    Exemplo: buffer[0] = 00000101 (escrito com "101" LSB-first)
+    - 1ª leitura: retorna 1 (bit 0 - LSB, mais à direita)
+    - 2ª leitura: retorna 0 (bit 1)
+    - 3ª leitura: retorna 1 (bit 2)
+    - 4ª leitura: retorna 0 (bit 3 - padding)
+    ...
+    */
+    if (leitorbits_eof(leitor)) // Verifica se já leu todo o buffer
+        return -1;              // Retorna -1 para indicar fim do arquivo (EOF)
+
+    // Se não há bits disponíveis no byte atual, carrega o próximo
     if (leitor->bits_no_byte == 0)
     {
-        leitor->byte_atual_val = leitor->buffer[leitor->byte_atual++];
-        leitor->bits_no_byte = 8;
+        leitor->byte_atual_val = leitor->buffer[leitor->byte_atual++]; // proximo byte
+        leitor->bits_no_byte = 8;                                      // Agora tem 8 bits disponíveis para ler
     }
 
-    int bit = (leitor->byte_atual_val >> (8 - leitor->bits_no_byte)) & 1;
-    leitor->bits_no_byte--;
+    /*
+     * Extrai o próximo bit usando LSB-first (direita → esquerda)
+     *
+     * Fórmula: bits_lidos = 8 - bits_no_byte
+     * - Indica quantos bits já foram lidos deste byte (0 a 7)
+     *
+     * Deslocamento: byte >> bits_lidos
+     * - Move o bit desejado para a posição 0 (mais à direita)
+     *
+     * Máscara: & 1
+     * - Pega apenas o bit na posição 0, descartando os demais
+     *
+     * Exemplo detalhado com byte_atual_val = 00000101:
+     *
+     * 1ª leitura (bits_no_byte = 8):
+     *   bits_lidos = 8 - 8 = 0
+     *   00000101 >> 0 = 00000101
+     *   00000101 & 1 = 1 ✓ (bit posição 0)
+     *
+     * 2ª leitura (bits_no_byte = 7):
+     *   bits_lidos = 8 - 7 = 1
+     *   00000101 >> 1 = 00000010
+     *   00000010 & 1 = 0 ✓ (bit posição 1)
+     *
+     * 3ª leitura (bits_no_byte = 6):
+     *   bits_lidos = 8 - 6 = 2
+     *   00000101 >> 2 = 00000001
+     *   00000001 & 1 = 1 ✓ (bit posição 2)
+     */
+    int bits_lidos = 8 - leitor->bits_no_byte;            // Quantos bits já foram lidos
+    int bit = (leitor->byte_atual_val >> bits_lidos) & 1; // Extrai o bit na posição correta
+    leitor->bits_no_byte--;                               // decrementa a qtd de bits
     return bit;
 }
 
@@ -104,13 +182,23 @@ int leitorbits_eof(LeitorBits *leitor)
 
     return (leitor->byte_atual >= leitor->tamanho) && (leitor->bits_no_byte == 0);
 }
+
+// libera da memória a estruturaa de ler bits
 void leitorbits_destruir(LeitorBits *leitor)
 {
     free(leitor);
 }
 
+// obtem o tamnho do arquivo
 long arquivo_obter_tamanho(const char *nome_arquivo)
 {
+    /*
+     * 1. Abre o arquivo em modo binário ("rb")
+     * 2. Move o cursor para o final (SEEK_END)
+     * 3. Obtém a posição do cursor = tamanho total
+     * 4. Fecha o arquivo
+     */
+
     FILE *arquivo = fopen(nome_arquivo, "rb");
 
     fseek(arquivo, 0, SEEK_END);   // vai até o final do arquivo
@@ -123,15 +211,19 @@ long arquivo_obter_tamanho(const char *nome_arquivo)
 // ler todo o arquivo
 int arquivo_ler_tudo(const char *nome_arquivo, unsigned char *buffer, int maximo)
 {
+    // Lê todo o conteúdo de um arquivo para um buffer.
     FILE *arquivo = fopen(nome_arquivo, "rb");
     if (!arquivo)
         return -1;
 
+    // fread retorna quantos bytes foram lidos
     int lidos = fread(buffer, 1, maximo, arquivo);
     fclose(arquivo);
 
     return lidos;
 }
+
+// Imprime os primeiros bytes de um buffer em formato hexadecimal.
 void imprimir_hex(const char *rotulo, const unsigned char *buffer, int tamanho)
 {
     printf("%s: ", rotulo);
@@ -145,8 +237,18 @@ void imprimir_hex(const char *rotulo, const unsigned char *buffer, int tamanho)
 }
 void imprimir_estatisticas(long original, long compactado)
 {
+    /*
+     * Imprime estatísticas de compressão.
+     * Calcula e exibe a taxa de redução de tamanho.
+     *
+     * Exemplo de saída:
+     * Original: 1000 bytes
+     * Compactado: 450 bytes
+     * Taxa de compressão: 55.00%
+     */
     if (original == 0)
         return;
+
     double taxa = (1.0 - (double)compactado / original) * 100;
     printf("Original: %ld bytes\n", original);
     printf("Compactado: %ld bytes\n", compactado);

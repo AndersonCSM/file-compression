@@ -4,32 +4,37 @@
 #include "arvore_huffman.h"
 
 // Estrutura para escrever os bits em um buffer
+/*
+Escreve bit a bit ao invés de byte a byte.
+Escolhido por permite escrever com tamanhos diferentes 101, 1110
+*/
 typedef struct EscritorBits
 {
-  unsigned char *buffer;
-  int capacidade;
-  int byte_atual;
-  unsigned char byte_accum;
-  int bits_no_byte;
+  unsigned char *buffer;    // array que os bits serão armazenados
+  int capacidade;           // tamanho do buffer
+  int byte_atual;           // indice do byte atual no buffer (auxiliar para descobrir a posição)
+  unsigned char byte_accum; // Byte sendo montado bit a bit (0-255) XXXX_XXXX
+  int bits_no_byte;         // quantidade de bits escritos no byte_accum para saber a quantidade de zeros para preencher
 } EscritorBits;
 
 // Estutura para ler os bits
+// ler os bits do buffer
 typedef struct LeitorBits
 {
-  const unsigned char *buffer;
-  int tamanho;
-  int byte_atual;
-  unsigned char byte_atual_val;
-  int bits_no_byte;
+  const unsigned char *buffer;  // array que os bits serão armazenados
+  int tamanho;                  // tamanho do buffer
+  int byte_atual;               // indice do byte atual na leitura
+  unsigned char byte_atual_val; // valor do byte atual
+  int bits_no_byte;             // quantos bits existem dentro do byte lido
 } LeitorBits;
 
-EscritorBits *escritorbits_criar(unsigned char *buffer, int capacidade);
+EscritorBits *escritorbits_criar(unsigned char *buffer, int capacidade); // inicializa uma estrutura para escrever
 void escritorbits_escrever_bit(EscritorBits *escritor, int bit);
 void escritorbits_escrever_codigo(EscritorBits *escritor, const char *codigo);
 int escritorbits_finalizar(EscritorBits *escritor);
 void escritorbits_destruir(EscritorBits *escritor);
 
-LeitorBits *leitorbits_criar(const unsigned char *buffer, int tamanho);
+LeitorBits *leitorbits_criar(const unsigned char *buffer, int tamanho); // inicializa uma estrutura de leitura
 int leitorbits_ler_bit(LeitorBits *leitor);
 int leitorbits_eof(LeitorBits *leitor);
 void leitorbits_destruir(LeitorBits *leitor);
@@ -44,6 +49,7 @@ void arvorehuffman_imprimir(Node *raiz);
 // --- Frequencia (Migrado de frequencia.h) ---
 #define ASCII_SIZE 256
 
+// array de 256 posições, contando qtd de vezes cada caractere aparece no arquivo
 typedef struct FrequenciaCaracteres FrequenciaCaracteres;
 
 // Cria e inicializa uma nova estrutura de frequências
@@ -65,7 +71,7 @@ void frequencia_imprimir(FrequenciaCaracteres *freq, const char *nomeArquivo);
 typedef struct SimpleBitBuffe
 {
   unsigned char buffer; //[0 - 255]
-  unsigned bufferSize;  //==8 Escrever
+  unsigned bufferSize;  // 8 Escrever
 } SimpleBitBuffer;
 
 // callbacks
