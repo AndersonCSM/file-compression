@@ -298,3 +298,11 @@ void arvorehuffman_imprimir(Node *raiz)
     imprimir_rec(raiz, 0);
     printf("-------------------------\n");
 }
+
+int arvorehuffman_salvar_arquivo(const char *nome_arquivo_arv, Node *raiz)
+{
+}
+
+Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
+{
+}

@@ -73,4 +73,8 @@ void initBuffer(SimpleBitBuffer *b);
 void writeBuffer(SimpleBitBuffer *b, unsigned char bit);
 void limparBuffer(SimpleBitBuffer *b);
 
+int arvorehuffman_salvar_arquivo(const char *nome_arquivo_arv, Node *raiz);
+
+Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv);
+
 #endif
