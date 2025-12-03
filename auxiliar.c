@@ -395,7 +395,7 @@ Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
 
     // Deserializar a árvore
     int pos = 0;
-    Node *raiz = arvorehuffman_deserializar(arv_serializada, &pos);
+    Node *raiz = arvorehuffman_desserializar(arv_serializada, &pos);
 
     if (!raiz)
     {
