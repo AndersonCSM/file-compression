@@ -2,6 +2,11 @@
 
 Este repositório contém código-fonte para um projeto acadêmico (ED2) cujo objetivo é comprimir e descomprimir arquivos usando a codificação de Huffman.
 
+## Autores
+ANDERSON CARLOS DE SILVA MORAIS
+JOÃO PEDRO FERNANDES DE AQUINO
+MARÍLIA FÔNSECA ANDRADE
+
 ## Visão geral
 
 O sistema implementa o algoritmo de Huffman completo, incluindo:
@@ -13,70 +18,39 @@ O sistema implementa o algoritmo de Huffman completo, incluindo:
 - Descompressão completa recuperando o arquivo original.
 
 
+
 ## Estrutura do repositório
 
-- `compressao.c` — Arquivo monolítico para compressão (entrega).
-- `descompressao.c` — Arquivo monolítico para descompressão (entrega).
-- `arvore_huffman.c` / `arvore_huffman.h` — Estruturas de dados (Árvore e Heap).
-- `auxiliar.c` / `auxiliar.h` — Manipulação de bits, arquivos e utilidades.
-- `compressor.c` — Lógica de compressão (núcleo reutilizável).
-- `descompressor.c` — Lógica de descompressão (núcleo reutilizável).
-- `frequencia.c` / `frequencia.h` — Contagem de estatísticas de frequência.
-- `main.c` — Ponto de entrada para testes/CLI (opcional).
-- `Makefile` — Automação de compilação, geração dos arquivos de entrega e testes.
+- `compressao.c` — Código completo para compressão (inclui função principal e lógica de compressão).
+- `descompressao.c` — Código completo para descompressão (inclui função principal e lógica de descompressão).
+- `arvore_huffman.c` / `arvore_huffman.h` — Estruturas de dados (Árvore de Huffman e MinHeap).
+- `auxiliar.c` / `auxiliar.h` — Manipulação de bits, arquivos e utilidades auxiliares.
+- `frequencia.c` / `frequencia.h` — Contagem de estatísticas de frequência de bytes.
+- `Makefile` — Automação de compilação para compressão e descompressão.
 - `README.md` — Este arquivo de documentação.
-- `output/` — (Opcional) Diretório de saída para binários e objetos.
-- `tests/` — (Opcional) Testes unitários e de integração.
 
-## Como compilar
 
-O projeto possui um `Makefile` configurado. Para compilar, execute na raiz do projeto:
+## Como compilar e executar
 
-### Linux / MinGW (Windows com Make)
+O projeto possui um `Makefile` configurado para facilitar a compilação e uso. Execute na raiz do projeto:
+
+### Para gerar o executável de compressão:
 ```bash
-make
-# ou
-mingw32-make
+make compressao
+./main
+# Isso irá ler animacao.tex e gerar animacao.huff
 ```
 
-### Windows (GCC direto)
-Caso não tenha o `make`, compile manualmente:
-```cmd
-mkdir output\bin
-gcc -Wall -Wextra -O2 -I./include src/main.c src/compressor.c src/descompressor.c src/arvore_huffman.c src/auxiliar.c src/frequencia.c -o output/bin/huffman.exe
-```
-
-## Como usar
-
-O executável `huffman` (ou `huffman.exe` no Windows) aceita comandos via linha de comando.
-
-### Opção 1: Usando Make (Recomendado)
+### Para gerar o executável de descompressão:
 ```bash
-# Compactar
-make run ARGS="c data/animacao.tex output/animacao.huff"
-
-# Descompactar
-make run ARGS="d output/animacao.huff output/animacao_recuperado.tex"
+make descompressao
+./main
+# Isso irá ler animacao.huff e gerar animacao.tex
 ```
 
-### Opção 2: Executando diretamente
-
-#### Compactar
+### Para limpar (remover o executável):
 ```bash
-./output/bin/huffman c <arquivo_entrada> <arquivo_saida>
-```
-Exemplo Windows:
-```cmd
-.\output\bin\huffman.exe c data\animacao.tex output\animacao.huff
-```
-
-#### Descompactar
-```bash
-./output/bin/huffman d <arquivo_entrada> <arquivo_saida>
-```
-Exemplo Windows:
-```cmd
-.\output\bin\huffman.exe d output\animacao.huff output\animacao_recuperado.tex
+make clean
 ```
 
 ## Detalhes da Implementação
