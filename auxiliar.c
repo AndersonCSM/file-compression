@@ -299,10 +299,110 @@ void arvorehuffman_imprimir(Node *raiz)
     printf("-------------------------\n");
 }
 
+// --- Funções de Salvar/Carregar Árvore em Arquivo .arv ---
+
+/**
+ * Salva a árvore de Huffman serializada em um arquivo .arv
+ *
+ * Formato do arquivo:
+ * - 4 bytes: tamanho da árvore serializada (int)
+ * - N bytes: árvore serializada
+ *
+ * @param nome_arquivo_arv Caminho do arquivo .arv a ser criado
+ * @param raiz Raiz da árvore de Huffman
+ * @return 1 se sucesso, 0 se erro
+ */
 int arvorehuffman_salvar_arquivo(const char *nome_arquivo_arv, Node *raiz)
 {
+    if (!nome_arquivo_arv || !raiz)
+        return 0;
+
+    // Buffer para serializar a árvore
+    unsigned char arv_serializada[4096];
+    int tam_arv = arvorehuffman_serializar(raiz, arv_serializada, sizeof(arv_serializada));
+
+    if (tam_arv <= 0)
+    {
+        printf("Erro ao serializar a árvore\n");
+        return 0;
+    }
+
+    // Abrir arquivo para escrita binária
+    FILE *arquivo = fopen(nome_arquivo_arv, "wb");
+    if (!arquivo)
+    {
+        printf("Erro ao criar o arquivo %s\n", nome_arquivo_arv);
+        return 0;
+    }
+
+    // Escrever tamanho da árvore (4 bytes)
+    fwrite(&tam_arv, sizeof(int), 1, arquivo);
+
+    // Escrever árvore serializada
+    fwrite(arv_serializada, 1, tam_arv, arquivo);
+
+    fclose(arquivo);
+
+    printf("Árvore de Huffman salva em: %s (%d bytes)\n", nome_arquivo_arv, tam_arv);
+    return 1;
 }
 
+/**
+ * Carrega a árvore de Huffman de um arquivo .arv
+ *
+ * @param nome_arquivo_arv Caminho do arquivo .arv
+ * @return Ponteiro para a raiz da árvore ou NULL se erro
+ */
 Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
 {
+    if (!nome_arquivo_arv)
+        return NULL;
+
+    FILE *arquivo = fopen(nome_arquivo_arv, "rb");
+    if (!arquivo)
+    {
+        printf("Erro ao abrir o arquivo %s\n", nome_arquivo_arv);
+        return NULL;
+    }
+
+    // Ler tamanho da árvore (4 bytes)
+    int tam_arv;
+    if (fread(&tam_arv, sizeof(int), 1, arquivo) != 1)
+    {
+        printf("Erro ao ler tamanho da árvore\n");
+        fclose(arquivo);
+        return NULL;
+    }
+
+    // Validação de segurança
+    if (tam_arv <= 0 || tam_arv > 4096)
+    {
+        printf("Tamanho de árvore inválido: %d\n", tam_arv);
+        fclose(arquivo);
+        return NULL;
+    }
+
+    // Ler árvore serializada
+    unsigned char arv_serializada[4096];
+    size_t lidos = fread(arv_serializada, 1, tam_arv, arquivo);
+    fclose(arquivo);
+
+    if (lidos != (size_t)tam_arv)
+    {
+        printf("Erro ao ler árvore serializada (esperado %d, lido %zu)\n", tam_arv, lidos);
+        return NULL;
+    }
+
+    // Deserializar a árvore
+    int pos = 0;
+    Node *raiz = arvorehuffman_deserializar(arv_serializada, &pos);
+
+    if (!raiz)
+    {
+        printf("Erro ao deserializar a árvore\n");
+        return NULL;
+    }
+
+    printf("Árvore de Huffman carregada de: %s\n", nome_arquivo_arv);
+    return raiz;
 }

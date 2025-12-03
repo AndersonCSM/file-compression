@@ -8,13 +8,13 @@
 int compressor_arquivo(const char *entrada, const char *saida)
 {
     /*
-    Esta função compacta o arquivo de entrada usando o algoritmo de Huffman e gera um arquivo de saída (.huff). 
-    Primeiro calcula as frequências dos bytes do arquivo de entrada, constrói a árvore de Huffman a partir dessas frequências 
-    e gera a tabela de códigos binários para cada byte. Em seguida serializa a árvore de Huffman 
-    e grava-a no início do arquivo de saída junto com o tamanho do arquivo original; depois relê o arquivo de entrada, 
-    codifica cada byte usando a tabela de Huffman e escreve os bits compactados no arquivo de saída, 
-    garantindo que o último byte seja corretamente finalizado e escrito. Por fim libera toda a memória alocada e fecha os arquivos. 
-    Parâmetros: entrada — caminho do arquivo a ser compactado; saida — caminho do arquivo de saída compactado. 
+    Esta função compacta o arquivo de entrada usando o algoritmo de Huffman e gera um arquivo de saída (.huff).
+    Primeiro calcula as frequências dos bytes do arquivo de entrada, constrói a árvore de Huffman a partir dessas frequências
+    e gera a tabela de códigos binários para cada byte. Em seguida serializa a árvore de Huffman
+    e grava-a no início do arquivo de saída junto com o tamanho do arquivo original; depois relê o arquivo de entrada,
+    codifica cada byte usando a tabela de Huffman e escreve os bits compactados no arquivo de saída,
+    garantindo que o último byte seja corretamente finalizado e escrito. Por fim libera toda a memória alocada e fecha os arquivos.
+    Parâmetros: entrada — caminho do arquivo a ser compactado; saida — caminho do arquivo de saída compactado.
     Retorno: 1 em caso de sucesso, valor negativo em caso de erro.
     */
     // Calcular frequências
@@ -144,29 +144,55 @@ int compressor_arquivo(const char *entrada, const char *saida)
 }
 // --- FIM: Código de compressor.c ---
 
-int main() {
+int main()
+{
     // Compressão fixa: animacao.tex -> animacao.huff
     int ok = compressor_arquivo("animacaoIndividual.tex", "animacaoIndividual.huff");
-    if (ok == 1) {
+    if (ok == 1)
+    {
         printf("Compressão finalizada com sucesso.\n");
+
+        // === NOVO: Salvar a árvore em arquivo .arv ===
+        // Reconstruir a árvore para salvar
+        FrequenciaCaracteres *freq = frequencia_criar();
+        if (freq && frequencia_lerArquivo(freq, "animacaoIndividual.tex"))
+        {
+            const int *frequencias = frequencia_obter(freq);
+            Node *raiz = arvorehuffman_construir(frequencias);
+
+            if (raiz)
+            {
+                // Salvar árvore no arquivo .arv
+                arvorehuffman_salvar_arquivo("animacaoIndividual.arv", raiz);
+                arvorehuffman_destruir(raiz);
+            }
+
+            frequencia_destruir(freq);
+        }
+        // === FIM: Código para salvar árvore ===
+
         // Calcula taxa de compressão
         FILE *fin = fopen("animacaoIndividual.tex", "rb");
         FILE *fout = fopen("animacaoIndividual.huff", "rb");
-        if (fin && fout) {
+        if (fin && fout)
+        {
             fseek(fin, 0, SEEK_END);
             long tamanho_original = ftell(fin);
             fclose(fin);
             fseek(fout, 0, SEEK_END);
             long tamanho_compactado = ftell(fout);
             fclose(fout);
-            if (tamanho_original > 0) {
+            if (tamanho_original > 0)
+            {
                 double taxa = 100.0 * ((double)tamanho_compactado / tamanho_original);
                 printf("Razão de compressão: %.2f%%\n", taxa);
                 printf("Tamanho original: %ld bytes\n", tamanho_original);
                 printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
             }
         }
-    } else {
+    }
+    else
+    {
         printf("Erro durante a compressão. Código: %d\n", ok);
     }
     return (ok == 1) ? 0 : 1;

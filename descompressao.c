@@ -156,29 +156,47 @@ int descompressor_arquivo(const char *entrada, const char *saida)
 }
 // --- FIM: Código de descompressor.c ---
 
-int main() {
-    // Descompressão fixa: animacao.huff -> animacao.tex
+int main()
+{
+    // === OPÇÃO 1: Descompressão tradicional (árvore no .huff) ===
     int ok = descompressor_arquivo("animacao.huff", "animacao.tex");
-    if (ok == 1) {
+
+    // === OPÇÃO 2: Descompressão usando arquivo .arv separado ===
+    // Descomente para usar:
+    /*
+    Node *raiz = arvorehuffman_carregar_arquivo("animacaoIndividual.arv");
+    if (raiz) {
+        printf("Árvore carregada com sucesso!\n");
+        arvorehuffman_imprimir(raiz);
+        arvorehuffman_destruir(raiz);
+    }
+    */
+
+    if (ok == 1)
+    {
         printf("Descompressão finalizada com sucesso.\n");
         // Calcula taxa de recuperação
         FILE *forig = fopen("animacao.tex", "rb");
         FILE *fcomp = fopen("animacao.huff", "rb");
-        if (forig && fcomp) {
+        if (forig && fcomp)
+        {
             fseek(forig, 0, SEEK_END);
             long tamanho_recuperado = ftell(forig);
             fclose(forig);
             fseek(fcomp, 0, SEEK_END);
             long tamanho_compactado = ftell(fcomp);
             fclose(fcomp);
-            if (tamanho_compactado > 0) {
+            if (tamanho_compactado > 0)
+            {
                 double taxa = 100.0 * ((double)tamanho_recuperado / tamanho_compactado);
                 printf("Razão de expansão: %.2f%%\n", taxa);
                 printf("Tamanho recuperado: %ld bytes\n", tamanho_recuperado);
                 printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
             }
         }
-    } else {
+    }
+    else
+    {
         printf("Erro durante a descompressão. Código: %d\n", ok);
     }
     return (ok == 1) ? 0 : 1;
