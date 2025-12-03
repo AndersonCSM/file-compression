@@ -160,8 +160,8 @@ int main() {
             long tamanho_compactado = ftell(fout);
             fclose(fout);
             if (tamanho_original > 0) {
-                double taxa = 100.0 * (1.0 - (double)tamanho_compactado / tamanho_original);
-                printf("Taxa de compressão: %.2f%%\n", taxa);
+                double taxa = 100.0 * ((double)tamanho_compactado / tamanho_original);
+                printf("Razão de compressão: %.2f%%\n", taxa);
                 printf("Tamanho original: %ld bytes\n", tamanho_original);
                 printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
             }

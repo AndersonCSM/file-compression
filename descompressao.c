@@ -172,8 +172,8 @@ int main() {
             long tamanho_compactado = ftell(fcomp);
             fclose(fcomp);
             if (tamanho_compactado > 0) {
-                double taxa = 100.0 * ((double)tamanho_recuperado / tamanho_compactado - 1.0);
-                printf("Taxa de expansão: %.2f%%\n", taxa);
+                double taxa = 100.0 * ((double)tamanho_recuperado / tamanho_compactado);
+                printf("Razão de expansão: %.2f%%\n", taxa);
                 printf("Tamanho recuperado: %ld bytes\n", tamanho_recuperado);
                 printf("Tamanho compactado: %ld bytes\n", tamanho_compactado);
             }
