@@ -349,9 +349,6 @@ int arvorehuffman_salvar_arquivo(const char *nome_arquivo_arv, Node *raiz)
 
 /**
  * Carrega a árvore de Huffman de um arquivo .arv
- *
- * @param nome_arquivo_arv Caminho do arquivo .arv
- * @return Ponteiro para a raiz da árvore ou NULL se erro
  */
 Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
 {
@@ -393,9 +390,8 @@ Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
         return NULL;
     }
 
-    // Deserializar a árvore
-    int pos = 0;
-    Node *raiz = arvorehuffman_desserializar(arv_serializada, &pos);
+    // CORREÇÃO: passa tam_arv (int), não &pos
+    Node *raiz = arvorehuffman_desserializar(arv_serializada, tam_arv);
 
     if (!raiz)
     {
@@ -405,4 +401,127 @@ Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv)
 
     printf("Árvore de Huffman carregada de: %s\n", nome_arquivo_arv);
     return raiz;
+}
+
+/**
+ * Função auxiliar recursiva para escrever a árvore no arquivo (versão simples)
+ */
+static void salvar_arvore_rec_simples(FILE *arquivo, Node *raiz, int nivel)
+{
+    if (raiz == NULL)
+        return;
+
+    // Imprime filho direito primeiro
+    salvar_arvore_rec_simples(arquivo, raiz->dir, nivel + 1);
+
+    // Indentação simples com espaços
+    for (int i = 0; i < nivel; i++)
+        fprintf(arquivo, "  ");
+
+    // Mostra folha ou nó interno de forma simples
+    if (Node_folha(raiz))
+    {
+        // Folha: mostra o caractere
+        if (raiz->simbolo >= 32 && raiz->simbolo <= 126)
+        {
+            fprintf(arquivo, "'%c' (%d vezes)\n", raiz->simbolo, raiz->freq);
+        }
+        else
+        {
+            fprintf(arquivo, "[%d] (%d vezes)\n", raiz->simbolo, raiz->freq);
+        }
+    }
+    else
+    {
+        // Nó interno
+        fprintf(arquivo, "* (%d)\n", raiz->freq);
+    }
+
+    // Imprime filho esquerdo
+    salvar_arvore_rec_simples(arquivo, raiz->esq, nivel + 1);
+}
+
+/**
+ * Salva a árvore de Huffman em formato texto SIMPLES (.txt)
+ */
+int arvorehuffman_salvar_txt(const char *nome_arquivo_txt, Node *raiz)
+{
+    if (!nome_arquivo_txt || !raiz)
+        return 0;
+
+    FILE *arquivo = fopen(nome_arquivo_txt, "w");
+    if (!arquivo)
+    {
+        printf("Erro ao criar o arquivo %s\n", nome_arquivo_txt);
+        return 0;
+    }
+
+    // Cabeçalho simples
+    fprintf(arquivo, "ARVORE DE HUFFMAN\n");
+    fprintf(arquivo, "=================\n\n");
+    fprintf(arquivo, "Como ler:\n");
+    fprintf(arquivo, "  * = no interno (soma das frequencias)\n");
+    fprintf(arquivo, "  'x' = caractere (folha da arvore)\n");
+    fprintf(arquivo, "  Indentacao = nivel na arvore\n\n");
+    fprintf(arquivo, "-----------------\n");
+    fprintf(arquivo, "ESTRUTURA:\n");
+    fprintf(arquivo, "-----------------\n");
+
+    // Escreve a árvore de forma simples
+    salvar_arvore_rec_simples(arquivo, raiz, 0);
+
+    // Tabela de códigos simplificada
+    fprintf(arquivo, "\n-----------------\n");
+    fprintf(arquivo, "CODIGOS:\n");
+    fprintf(arquivo, "-----------------\n");
+
+    // Gera a tabela de códigos
+    TabelaHuffman tabela = {0};
+    arvorehuffman_gerar_tabela(raiz, &tabela);
+
+    // Imprime apenas os códigos que existem
+    for (int i = 0; i < 256; i++)
+    {
+        if (tabela.codigo[i] != NULL)
+        {
+            if (i >= 32 && i <= 126) // Caractere imprimível
+            {
+                fprintf(arquivo, "'%c' = %s\n", i, tabela.codigo[i]);
+            }
+            else if (i == 10) // Nova linha
+            {
+                fprintf(arquivo, "\\n = %s\n", tabela.codigo[i]);
+            }
+            else if (i == 13) // Retorno de carro
+            {
+                fprintf(arquivo, "\\r = %s\n", tabela.codigo[i]);
+            }
+            else if (i == 9) // Tab
+            {
+                fprintf(arquivo, "\\t = %s\n", tabela.codigo[i]);
+            }
+            else if (i == 32) // Espaço
+            {
+                fprintf(arquivo, "' ' = %s\n", tabela.codigo[i]);
+            }
+            else // Outros caracteres de controle
+            {
+                fprintf(arquivo, "[%d] = %s\n", i, tabela.codigo[i]);
+            }
+        }
+    }
+
+    fprintf(arquivo, "\n-----------------\n");
+    fprintf(arquivo, "FIM\n");
+
+    // Libera memória da tabela
+    for (int i = 0; i < 256; i++)
+    {
+        if (tabela.codigo[i])
+            free(tabela.codigo[i]);
+    }
+
+    fclose(arquivo);
+    printf("Arvore salva em: %s\n", nome_arquivo_txt);
+    return 1;
 }

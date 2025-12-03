@@ -152,8 +152,7 @@ int main()
     {
         printf("Compressão finalizada com sucesso.\n");
 
-        // === NOVO: Salvar a árvore em arquivo .arv ===
-        // Reconstruir a árvore para salvar
+        // === NOVO: Salvar a árvore em arquivo .txt ===
         FrequenciaCaracteres *freq = frequencia_criar();
         if (freq && frequencia_lerArquivo(freq, "animacaoIndividual.tex"))
         {
@@ -162,8 +161,12 @@ int main()
 
             if (raiz)
             {
-                // Salvar árvore no arquivo .arv
+                // Salvar árvore em formato texto (.txt)
+                arvorehuffman_salvar_txt("animacaoIndividual_arvore.txt", raiz);
+
+                // Também salva em formato binário (.arv) se preferir
                 arvorehuffman_salvar_arquivo("animacaoIndividual.arv", raiz);
+
                 arvorehuffman_destruir(raiz);
             }
 

@@ -75,6 +75,14 @@ void limparBuffer(SimpleBitBuffer *b);
 
 int arvorehuffman_salvar_arquivo(const char *nome_arquivo_arv, Node *raiz);
 
+/**
+ * Salva a árvore de Huffman em formato texto (.txt) mostrando a estrutura
+ * @param nome_arquivo_txt Caminho do arquivo .txt
+ * @param raiz Raiz da árvore
+ * @return 1 se sucesso, 0 se erro
+ */
+int arvorehuffman_salvar_txt(const char *nome_arquivo_txt, Node *raiz);
+
 Node *arvorehuffman_carregar_arquivo(const char *nome_arquivo_arv);
 
 #endif
