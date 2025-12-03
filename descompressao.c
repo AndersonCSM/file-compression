@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "include/arvore_huffman.h"
-#include "include/auxiliar.h"
+#include "arvore_huffman.h"
+#include "auxiliar.h"
 
 // --- INÍCIO: Código de descompressor.c ---
 int descompressor_arquivo(const char *entrada, const char *saida)

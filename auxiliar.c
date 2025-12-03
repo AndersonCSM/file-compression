@@ -1,5 +1,5 @@
-#include "include/auxiliar.h"
-#include "include/arvore_huffman.h"
+#include "auxiliar.h"
+#include "arvore_huffman.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
