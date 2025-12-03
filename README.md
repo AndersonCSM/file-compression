@@ -2,11 +2,6 @@
 
 Este repositório contém código-fonte para um projeto acadêmico (ED2) cujo objetivo é comprimir e descomprimir arquivos usando a codificação de Huffman.
 
-## Autores
-ANDERSON CARLOS DA SILVA MORAIS
-JOÃO PEDRO FERNANDES DE AQUINO
-MARÍLIA FONSÊCA ANDRADE
-
 ## Visão geral
 
 O sistema implementa o algoritmo de Huffman completo, incluindo:
@@ -17,17 +12,21 @@ O sistema implementa o algoritmo de Huffman completo, incluindo:
 - Serialização da árvore no cabeçalho do arquivo.
 - Descompressão completa recuperando o arquivo original.
 
+
 ## Estrutura do repositório
 
-- `include/` — Headers do projeto (`arvore_huffman.h`, `auxiliar.h`, `frequencia.h`).
-- `src/` — Código fonte da implementação.
-  - `compressor.c`: Lógica de compressão.
-  - `descompressor.c`: Lógica de descompressão.
-  - `arvore_huffman.c`: Estruturas de dados (Árvore e Heap).
-  - `auxiliar.c`: Manipulação de bits e arquivos.
-  - `frequencia.c`: Contagem de estatísticas.
-- `output/` — Diretório de saída (contém `bin/` para executáveis e `obj/` para objetos).
-- `data/` — Arquivos de exemplo.
+- `compressao.c` — Arquivo monolítico para compressão (entrega).
+- `descompressao.c` — Arquivo monolítico para descompressão (entrega).
+- `arvore_huffman.c` / `arvore_huffman.h` — Estruturas de dados (Árvore e Heap).
+- `auxiliar.c` / `auxiliar.h` — Manipulação de bits, arquivos e utilidades.
+- `compressor.c` — Lógica de compressão (núcleo reutilizável).
+- `descompressor.c` — Lógica de descompressão (núcleo reutilizável).
+- `frequencia.c` / `frequencia.h` — Contagem de estatísticas de frequência.
+- `main.c` — Ponto de entrada para testes/CLI (opcional).
+- `Makefile` — Automação de compilação, geração dos arquivos de entrega e testes.
+- `README.md` — Este arquivo de documentação.
+- `output/` — (Opcional) Diretório de saída para binários e objetos.
+- `tests/` — (Opcional) Testes unitários e de integração.
 
 ## Como compilar
 

@@ -4,7 +4,7 @@
 #include "../include/auxiliar.h"
 
 /*
- * Teste 4: Interface de Linha de Comando (CLI)
+ * Interface de Linha de Comando (CLI)
  * Ponto de entrada do programa. É responsável por interpretar os argumentos
  * passados pelo terminal (argv) e decidir qual operação executar:
  * compactação ('c') ou descompactação ('d').
