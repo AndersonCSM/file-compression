@@ -2,6 +2,11 @@
 
 Este repositório contém código-fonte para um projeto acadêmico (ED2) cujo objetivo é comprimir e descomprimir arquivos usando a codificação de Huffman.
 
+## Autores
+ANDERSON CARLOS DA SILVA MORAIS
+JOÃO PEDRO FERNANDES DE AQUINO
+MARÍLIA FONSÊCA ANDRADE
+
 ## Visão geral
 
 O sistema implementa o algoritmo de Huffman completo, incluindo:
