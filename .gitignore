@@ -1,2 +1,20 @@
-*.json
+# Local AI agent configurations
+.agent/
+.agents/
+.antigravity/
+
+# C build outputs and binaries
 output/
+build/
+*.o
+*.d
+*.out
+*.exe
+*.huff
+
+# IDE and OS metadata
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
