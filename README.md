@@ -1,86 +1,75 @@
 # Huffman File Compression
 
-## Abstract
+**Problem:** Plain-text and structured files carry substantial byte-level redundancy that increases storage and transfer overhead.  
+**Solution:** A standalone lossless CLI compressor and decompressor written from scratch in **C** using a binary **MinHeap**, optimal **Huffman prefix trees**, and bit-level `.huff` binary serialization.  
+**Result:** Up to **80.9% size reduction** on structured text and **53.9% reduction** on LaTeX source files with **100% bit-for-bit lossless recovery**.
 
-This repository contains a **C** implementation of lossless file compression and decompression using **Huffman coding**, developed for the Data Structures II course. It computes byte frequencies, builds an optimal prefix tree with a binary **MinHeap**, serializes the tree in the `.huff` file header, writes variable-length bit codes via a custom bit buffer, and reconstructs the original file losslessly. The repository is released under the **MIT License**.
+## Compression and Decompression Pipeline
 
----
+```mermaid
+flowchart LR
+    A["Input File"] --> B["Byte Frequency Table"]
+    B --> C["MinHeap Priority Queue"]
+    C --> D["Huffman Prefix Tree"]
+    D --> E["Pre-Order Tree Serialization"]
+    D --> F["Bit-Level Encoder"]
+    E --> G[".huff Binary Archive"]
+    F --> G
+    G --> H["Header and Tree Reconstructor"]
+    H --> I["Bit-Level Decoder"]
+    I --> J["Recovered File"]
+```
 
-## Introdução
+## Benchmark Results
 
-Implementação em linguagem **C** de um compressor e descompressor de arquivos sem perdas baseado na **codificação de Huffman**, com construção da árvore via `MinHeap`, serialização do cabeçalho binário `.huff` e manipulação direta de bits.
+Measured locally on the sample fixtures in `data/` compiled with `gcc -Wall -Wextra -O2` and verified bit-for-bit with `cmp`:
 
----
+| Sample File | Original Size | Compressed `.huff` | Size Reduction | Integrity Check |
+| :--- | :---: | :---: | :---: | :---: |
+| `data/test_medium.txt` | `10,006 B` | `1,907 B` | `80.9%` | 100% lossless |
+| `data/animacao.tex` | `24,374 B` | `11,225 B` | `53.9%` | 100% lossless |
+| `data/test_small.txt` | `3 B` | `21 B` | Header overhead on 3-byte input | 100% lossless |
 
-## Estrutura do Repositório
+## Quick Start in 3 Commands
+
+```bash
+make
+make run ARGS="c data/animacao.tex output/animacao.huff"
+make run ARGS="d output/animacao.huff output/animacao_recovered.tex"
+```
+
+Verify lossless recovery on Linux:
+
+```bash
+cmp -s data/animacao.tex output/animacao_recovered.tex && echo "Exact match"
+```
+
+## Binary `.huff` Archive Format
+
+1. `4-byte int`: exact byte length of the serialized Huffman tree;
+2. `bytes[...]`: pre-order serialized tree using `'1'` followed by the raw byte for leaf nodes and `'0'` for internal nodes;
+3. `8-byte long`: exact original file size in bytes to ignore trailing padding bits;
+4. `bytes[...]`: packed variable-length bit stream.
+
+## Repository Structure
 
 ```text
 file-compression/
-├── LICENSE                # Licença MIT
-├── Makefile               # Regras de compilação e execução
-├── README.md              # Documentação técnica e guia de uso
-├── include/               # Cabeçalhos arvore_huffman.h, auxiliar.h e frequencia.h
-├── src/                   # Implementação em C do compressor, descompressor e MinHeap
-├── data/                  # Arquivos de amostra para testes de compressão
-└── tests/                 # Casos de teste do projeto
+├── LICENSE                # MIT License
+├── Makefile               # Cross-platform build and test targets
+├── README.md              # Technical overview and usage guide
+├── include/               # Public C headers: arvore_huffman.h and auxiliar.h
+├── src/                   # Core C implementation: compressor, decompressor, Huffman tree, MinHeap
+├── data/                  # Sample fixtures for compression benchmarks
+└── tests/                 # CLI entrypoint in test4.c and unit test suites
 ```
 
----
-
-## Funcionalidades
-
-- Leitura e análise de frequência de bytes;
-- Construção da Árvore de Huffman por meio de `MinHeap`;
-- Geração de tabela de códigos de prefixo de comprimento variável;
-- Manipulação de bits em buffer dedicado para leitura e escrita compactada;
-- Serialização da árvore no cabeçalho do arquivo `.huff` e recuperação integral na descompressão;
-- Tratamento de arquivos vazios e erros de entrada e saída.
-
----
-
-## Como Compilar e Executar
-
-### Compilação com `Makefile`
-
-```bash
-git clone https://github.com/AndersonCSM/file-compression.git
-cd file-compression
-make
-```
-
-### Compressão e Descompressão
-
-```bash
-make run ARGS="c data/animacao.tex output/animacao.huff"
-make run ARGS="d output/animacao.huff output/animacao_recuperado.tex"
-```
-
-Execução direta do binário compilado:
-
-```bash
-./output/bin/huffman c data/animacao.tex output/animacao.huff
-./output/bin/huffman d output/animacao.huff output/animacao_recuperado.tex
-```
-
----
-
-## Formato Binário `.huff`
-
-1. `int` de 4 bytes: tamanho da árvore serializada;
-2. `bytes[...]`: árvore serializada em pré-ordem, com `'1'` seguido do byte para folha e `'0'` para nó interno;
-3. `long` de 8 bytes: tamanho exato do arquivo original;
-4. `bytes[...]`: fluxo de bits comprimidos.
-
----
-
-## Autores
+## Authors
 
 - Anderson Carlos da Silva Morais;
 - João Pedro Fernandes de Aquino;
 - Marília Fonsêca Andrade.
 
----
+## License
 
-## Licença
-
-Este repositório está licenciado sob a **Licença MIT**, disponível em [`LICENSE`](LICENSE).
+This repository is licensed under the **MIT License**, available in [`LICENSE`](LICENSE).
